@@ -3,10 +3,9 @@ updates:
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "sunday"
-      time: "22:00"
-      timezone: "UTC"
+      interval: cron
+      cronjob: "19 22 * * *"
+      timezone: Etc/UTC
     groups:
       all-dependencies:
         patterns:
@@ -20,10 +19,9 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "sunday"
-      time: "22:00"
-      timezone: "UTC"
+      interval: cron
+      cronjob: "19 22 * * *"
+      timezone: Etc/UTC
     groups:
       all-dependencies:
         patterns:
