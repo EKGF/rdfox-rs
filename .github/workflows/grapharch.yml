@@ -1,6 +1,8 @@
 name: GraphArch documentation
 
 on:
+  schedule:
+    - cron: '12 13 * * *'
   push:
     branches: ["main"]
   pull_request:
@@ -19,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Install GraphArch
         id: grapharch
-        uses: EKGF/grapharch@7658a95413d0cda7638ff1880f24624586d5876e # v0.2.41
+        uses: EKGF/grapharch/.github/actions/grapharch@latest
         with:
           mode: install
       - name: Build the documentation site
