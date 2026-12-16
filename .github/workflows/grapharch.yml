@@ -1,8 +1,9 @@
 name: GraphArch
 
 on:
+  # Daily: pick up a new GraphArch release; the publisher skips an up-to-date site.
   schedule:
-    - cron: '12 13 * * *'
+    - cron: '14 0 * * *'
   push:
     branches: ["main"]
   pull_request:
@@ -13,26 +14,24 @@ permissions:
   contents: read
 
 jobs:
-  documentation:
+  publication-contract:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Install GraphArch
-        id: grapharch
-        uses: EKGF/grapharch/.github/actions/grapharch@latest
-        with:
-          mode: install
-      - name: Build the documentation site
-        env:
-          GRAPHARCH: ${{ steps.grapharch.outputs.binary-path }}
-          GRAPHARCH_SOURCE: "."
-        run: |
-          "$GRAPHARCH" build --offline --output "$RUNNER_TEMP/grapharch-output" -- "$GRAPHARCH_SOURCE" || exit $?
-          test -f "$RUNNER_TEMP/grapharch-output/site/index.html"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: grapharch-website
-          path: ${{ runner.temp }}/grapharch-output/site
-          if-no-files-found: error
+      - name: Check the shared Pages caller
+        run: python3 scripts/test_grapharch_pages.py
+
+  documentation:
+    needs: publication-contract
+    uses: EKGF/grapharch/.github/workflows/publish-repository-pages.yml@latest
+    with:
+      source: "."
+      deploy: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
