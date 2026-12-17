@@ -1,0 +1,21 @@
+name: Release
+# Every push to main whose "build" workflow passes becomes the next patch
+# release, through the shared EKGF workflow (EKGF/.github, release.yml).
+on:
+  workflow_run:
+    workflows: ["build"]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    uses: EKGF/.github/.github/workflows/release.yml@main
+    permissions:
+      contents: write
+      actions: write
+      id-token: write
+    with:
+      tag-prefix: ''
+      version-file: cargo
+      publish-crates: true
