@@ -3,8 +3,9 @@
 
 use {
     crate::{
-        database_call,
         Parameters,
+        RoleCreds,
+        database_call,
         rdfox_api::{
             CServer_createFirstLocalServerRole,
             CServer_getNumberOfLocalServerRoles,
@@ -13,7 +14,6 @@ use {
             CServerConnection,
             CServerConnection_newServerConnection,
         },
-        RoleCreds,
         server_connection::ServerConnection,
     },
     ekg_util::log::LOG_TARGET_DATABASE,
@@ -30,7 +30,7 @@ use {
 #[derive(Debug)]
 pub struct Server {
     default_role_creds: RoleCreds,
-    running: AtomicBool,
+    running:            AtomicBool,
 }
 
 impl Drop for Server {
@@ -40,7 +40,7 @@ impl Drop for Server {
 impl std::fmt::Display for Server {
     // noinspection RsUnreachableCode
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "server {self:p}", )
+        write!(f, "server {self:p}",)
     }
 }
 
@@ -60,7 +60,10 @@ impl Server {
                 let mut number_of_data_stores_in_server: usize = 0;
                 database_call!(
                     "Starting a local RDFFox server",
-                    CServer_startLocalServer(params.inner.cast_const(), &mut number_of_data_stores_in_server)
+                    CServer_startLocalServer(
+                        params.inner.cast_const(),
+                        &mut number_of_data_stores_in_server
+                    )
                 )?;
             }
         } else {
@@ -69,13 +72,16 @@ impl Server {
                 let mut number_of_data_stores_in_server = 0usize;
                 database_call!(
                     "Starting a local RDFFox server with default parameters",
-                    CServer_startLocalServer(params.inner.cast_const(), &mut number_of_data_stores_in_server)
+                    CServer_startLocalServer(
+                        params.inner.cast_const(),
+                        &mut number_of_data_stores_in_server
+                    )
                 )?;
             }
         };
         let server = Server {
             default_role_creds: role_creds,
-            running: AtomicBool::new(true),
+            running:            AtomicBool::new(true),
         };
 
         if server.get_number_of_local_server_roles()? == 0 {

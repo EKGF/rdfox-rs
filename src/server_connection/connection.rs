@@ -1,8 +1,10 @@
 use {
     crate::{
-        database_call,
         DataStore,
         DataStoreConnection,
+        RoleCreds,
+        Server,
+        database_call,
         rdfox_api::{
             CServerConnection,
             CServerConnection_createDataStore,
@@ -14,8 +16,6 @@ use {
             CServerConnection_newDataStoreConnection,
             CServerConnection_setNumberOfThreads,
         },
-        RoleCreds,
-        Server,
     },
     ekg_util::log::LOG_TARGET_DATABASE,
     std::{
@@ -30,8 +30,8 @@ use {
 pub struct ServerConnection {
     #[allow(dead_code)]
     role_creds: RoleCreds,
-    server: Arc<Server>,
-    inner: *mut CServerConnection,
+    server:     Arc<Server>,
+    inner:      *mut CServerConnection,
 }
 
 unsafe impl Sync for ServerConnection {}
@@ -112,10 +112,7 @@ impl ServerConnection {
         Ok(number_of_threads as u32)
     }
 
-    pub fn set_number_of_threads(
-        &self,
-        number_of_threads: usize,
-    ) -> Result<(), ekg_error::Error> {
+    pub fn set_number_of_threads(&self, number_of_threads: usize) -> Result<(), ekg_error::Error> {
         assert!(!self.inner.is_null());
         let msg = format!(
             "Setting the number of threads to {}",
@@ -138,10 +135,7 @@ impl ServerConnection {
         Ok((max_used_bytes, available_bytes))
     }
 
-    pub fn delete_data_store(
-        &self,
-        data_store: &DataStore,
-    ) -> Result<(), ekg_error::Error> {
+    pub fn delete_data_store(&self, data_store: &DataStore) -> Result<(), ekg_error::Error> {
         assert!(!self.inner.is_null());
         let msg = format!("Deleting {data_store}");
         let c_name = CString::new(data_store.name.as_str()).unwrap();
@@ -151,10 +145,7 @@ impl ServerConnection {
         )
     }
 
-    pub fn create_data_store(
-        &self,
-        data_store: &DataStore,
-    ) -> Result<(), ekg_error::Error> {
+    pub fn create_data_store(&self, data_store: &DataStore) -> Result<(), ekg_error::Error> {
         tracing::trace!(
             target: LOG_TARGET_DATABASE,
             "Creating {data_store:}"

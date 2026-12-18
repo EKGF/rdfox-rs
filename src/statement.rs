@@ -2,8 +2,8 @@
 //---------------------------------------------------------------
 
 use {
-    core::fmt::{Display, Formatter},
     crate::{Cursor, DataStoreConnection, Namespaces, Parameters},
+    core::fmt::{Display, Formatter},
     ekg_metadata::consts::DEFAULT_GRAPH_RDFOX,
     ekg_util::log::LOG_TARGET_SPARQL,
     indoc::formatdoc,
@@ -13,7 +13,7 @@ use {
 /// SPARQL Statement
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Statement {
-    pub prefixes: Arc<Namespaces>,
+    pub prefixes:    Arc<Namespaces>,
     pub(crate) text: String,
 }
 
@@ -31,7 +31,7 @@ impl Statement {
     pub fn new(prefixes: &Arc<Namespaces>, statement: Cow<str>) -> Result<Self, ekg_error::Error> {
         let s = Self {
             prefixes: prefixes.clone(),
-            text: format!("{}\n{}", prefixes, statement.trim()),
+            text:     format!("{}\n{}", prefixes, statement.trim()),
         };
         tracing::trace!(target: LOG_TARGET_SPARQL, "{:}", s);
         Ok(s)
@@ -72,7 +72,7 @@ impl Statement {
                 }}
             "##
             )
-                .into(),
+            .into(),
         )?;
         Ok(statement)
     }
@@ -102,8 +102,8 @@ pub fn no_comments(string: &str) -> String {
         loop {
             let (again, result) = do_line(line.as_str());
             if again {
-                // Repeat the call to do_line again to make sure that all #-comments are removed
-                // (there could be multiple on one line)
+                // Repeat the call to do_line again to make sure that all
+                // #-comments are removed (there could be multiple on one line)
                 line = result;
             } else {
                 writeln!(&mut output, "{result}").unwrap();

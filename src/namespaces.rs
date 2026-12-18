@@ -6,8 +6,8 @@ use {
         database_call,
         rdfox_api::{
             CPrefixes,
-            CPrefixes_declarePrefix,
             CPrefixes_DeclareResult as NamespaceDeclareResult,
+            CPrefixes_declarePrefix,
             CPrefixes_destroy,
             CPrefixes_newDefaultPrefixes,
         },
@@ -28,7 +28,7 @@ use {
 #[derive(Debug)]
 pub struct Namespaces {
     inner: *mut CPrefixes,
-    map: Mutex<HashMap<String, Namespace>>,
+    map:   Mutex<HashMap<String, Namespace>>,
 }
 
 impl PartialEq for Namespaces {
@@ -68,7 +68,7 @@ impl Namespaces {
     pub fn empty() -> Result<Arc<Self>, ekg_error::Error> {
         let mut prefixes = Self {
             inner: ptr::null_mut(),
-            map: Mutex::new(HashMap::new()),
+            map:   Mutex::new(HashMap::new()),
         };
         database_call!(
             "allocating namespaces",
@@ -125,7 +125,7 @@ impl Namespaces {
                     namespace.iri.as_str()
                 );
                 Err(ekg_error::Error::InvalidPrefixName)
-            }
+            },
             NamespaceDeclareResult::PREFIXES_DECLARED_NEW => Ok(result),
             NamespaceDeclareResult::PREFIXES_NO_CHANGE => {
                 tracing::trace!(
@@ -133,7 +133,7 @@ impl Namespaces {
                     "Registered {namespace} twice"
                 );
                 Ok(result)
-            }
+            },
             _ => {
                 tracing::error!(
                     target: LOG_TARGET_DATABASE,
@@ -141,7 +141,7 @@ impl Namespaces {
                     result
                 );
                 Ok(result)
-            }
+            },
         }
     }
 
@@ -195,8 +195,13 @@ pub struct NamespacesBuilder {
 impl NamespacesBuilder {
     pub fn default_builder() -> Self { NamespacesBuilder { namespaces: Vec::new() } }
 
-    pub fn declare_with_name_and_iri(mut self, name: &str, iri: &Iri) -> Result<Self, ekg_error::Error> {
-        self.namespaces.push(Namespace::declare_iref_iri(name, iri)?);
+    pub fn declare_with_name_and_iri(
+        mut self,
+        name: &str,
+        iri: &Iri,
+    ) -> Result<Self, ekg_error::Error> {
+        self.namespaces
+            .push(Namespace::declare_iref_iri(name, iri)?);
         Ok(self)
     }
 

@@ -2,13 +2,16 @@
 //---------------------------------------------------------------
 
 use {
-    colored::Colorize,
     crate::{
-        database_call,
         DataStore,
         FactDomain,
         Namespaces,
         Parameters,
+        ServerConnection,
+        Statement,
+        Streamer,
+        Transaction,
+        database_call,
         rdfox_api::{
             CDataStoreConnection,
             CDataStoreConnection_destroy,
@@ -20,20 +23,17 @@ use {
             CStatementResult,
             CUpdateType,
         },
-        ServerConnection,
-        Statement,
-        Streamer,
-        Transaction,
     },
+    colored::Colorize,
+    ekg_identifier::consts::DEFAULT_BASE_IRI,
     ekg_metadata::{
-        consts::{DEFAULT_GRAPH_RDFOX, TEXT_TURTLE},
         Graph,
         Namespace,
+        consts::{DEFAULT_GRAPH_RDFOX, TEXT_TURTLE},
     },
-    ekg_identifier::consts::DEFAULT_BASE_IRI,
     ekg_util::log::{LOG_TARGET_DATABASE, LOG_TARGET_FILES},
     fancy_regex::Regex,
-    ignore::{types::TypesBuilder, WalkBuilder},
+    ignore::{WalkBuilder, types::TypesBuilder},
     indoc::formatdoc,
     iref::Iri,
     mime::Mime,
@@ -54,11 +54,11 @@ use {
 /// A connection to a given [`DataStore`].
 #[derive(Debug)]
 pub struct DataStoreConnection {
-    pub data_store: Arc<DataStore>,
+    pub data_store:        Arc<DataStore>,
     pub server_connection: Arc<ServerConnection>,
-    pub(crate) inner: *mut CDataStoreConnection,
-    started_at: Instant,
-    pub number: usize,
+    pub(crate) inner:      *mut CDataStoreConnection,
+    started_at:            Instant,
+    pub number:            usize,
 }
 
 unsafe impl Sync for DataStoreConnection {}
@@ -153,7 +153,7 @@ impl DataStoreConnection {
     ///
     /// NOTE: Only supports turtle files at the moment.
     pub fn import_data_from_file<P>(&self, file: P, graph: &Graph) -> Result<(), ekg_error::Error>
-        where P: AsRef<Path> {
+    where P: AsRef<Path> {
         assert!(
             !self.inner.is_null(),
             "invalid datastore connection"
@@ -283,11 +283,11 @@ impl DataStoreConnection {
                     // tracing::debug!("entry {:?}", dir_entry);
                     self.import_data_from_file(rdf_file, graph)?;
                     count += 1;
-                }
+                },
                 Err(error) => {
                     tracing::error!(target: LOG_TARGET_FILES, "error {:?}", error);
                     return Err(ekg_error::Error::WalkError(error));
-                }
+                },
             }
         }
         Ok(count)
@@ -333,8 +333,8 @@ impl DataStoreConnection {
         mime_type: &'static Mime,
         base_iri: Option<&Iri>,
     ) -> Result<Streamer<'a, W>, ekg_error::Error>
-        where
-            W: 'a + Write,
+    where
+        W: 'a + Write,
     {
         Streamer::run(
             self,
@@ -372,13 +372,13 @@ impl DataStoreConnection {
                 }}
             "##
             )
-                .into(),
+            .into(),
         )?
-            .cursor(
-                self,
-                &Parameters::empty()?.fact_domain(fact_domain)?,
-            )?
-            .count(tx)
+        .cursor(
+            self,
+            &Parameters::empty()?.fact_domain(fact_domain)?,
+        )?
+        .count(tx)
     }
 
     pub fn get_subjects_count(
@@ -404,13 +404,13 @@ impl DataStoreConnection {
                 }}
             "##
             )
-                .into(),
+            .into(),
         )?
-            .cursor(
-                self,
-                &Parameters::empty()?.fact_domain(fact_domain)?,
-            )?
-            .count(tx)
+        .cursor(
+            self,
+            &Parameters::empty()?.fact_domain(fact_domain)?,
+        )?
+        .count(tx)
     }
 
     pub fn get_predicates_count(
@@ -436,13 +436,13 @@ impl DataStoreConnection {
                 }}
             "##
             )
-                .into(),
+            .into(),
         )?
-            .cursor(
-                self,
-                &Parameters::empty()?.fact_domain(fact_domain)?,
-            )?
-            .count(tx)
+        .cursor(
+            self,
+            &Parameters::empty()?.fact_domain(fact_domain)?,
+        )?
+        .count(tx)
     }
 
     pub fn get_ontologies_count(
@@ -468,12 +468,12 @@ impl DataStoreConnection {
                 }}
                 "##
             )
-                .into(),
+            .into(),
         )?
-            .cursor(
-                self,
-                &Parameters::empty()?.fact_domain(fact_domain)?,
-            )?
-            .count(tx)
+        .cursor(
+            self,
+            &Parameters::empty()?.fact_domain(fact_domain)?,
+        )?
+        .count(tx)
     }
 }

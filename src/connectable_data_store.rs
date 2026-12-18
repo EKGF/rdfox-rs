@@ -2,19 +2,18 @@
 //---------------------------------------------------------------
 
 use {
-    ::r2d2::{ManageConnection, Pool},
     crate::{DataStore, DataStoreConnection, ServerConnection},
+    ::r2d2::{ManageConnection, Pool},
     std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
-    }
-    ,
+    },
 };
 
 /// A pool-able connectable [`DataStore`]
 pub struct ConnectableDataStore {
-    data_store: Arc<DataStore>,
-    server_connection: Arc<ServerConnection>,
+    data_store:                Arc<DataStore>,
+    server_connection:         Arc<ServerConnection>,
     /// Indicates that we want to release all connections on return to the pool
     /// (used to shutdown gracefully)
     release_on_return_to_pool: AtomicBool,
@@ -29,8 +28,8 @@ impl ConnectableDataStore {
         release_on_return_to_pool: bool,
     ) -> Self {
         Self {
-            data_store: data_store.clone(),
-            server_connection: server_connection.clone(),
+            data_store:                data_store.clone(),
+            server_connection:         server_connection.clone(),
             release_on_return_to_pool: AtomicBool::new(release_on_return_to_pool),
         }
     }

@@ -9,12 +9,7 @@
 // TODO: Add test for "import axioms" (add test ontology)
 use {
     ekg_identifier::consts::{NS_CONCEPT, NS_SKOS},
-    ekg_metadata::{
-        consts::APPLICATION_N_QUADS,
-        Graph,
-        Literal,
-        Namespace,
-    },
+    ekg_metadata::{Graph, Literal, Namespace, consts::APPLICATION_N_QUADS},
     indoc::formatdoc,
     iref::Iri,
     rdfox_rs::{
@@ -160,7 +155,7 @@ fn test_cursor_with_lexical_value(
                 }}
                 "##,
         )
-            .into(),
+        .into(),
     )?;
     let mut cursor = query.cursor(
         &graph_connection.data_store_connection,
@@ -265,7 +260,8 @@ fn test_query_concepts(
     Ok(())
 }
 
-/// Run the test with `RUST_LOG=info cargo test -- --nocapture` if you'd like to see what's going on.
+/// Run the test with `RUST_LOG=info cargo test -- --nocapture` if you'd like to
+/// see what's going on.
 #[test_log::test]
 fn load_rdfox() -> Result<(), ekg_error::Error> {
     eprintln!("running test load_rdfox:");

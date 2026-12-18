@@ -4,6 +4,7 @@
 use {
     crate::{
         Cursor,
+        Transaction,
         database_call,
         rdfox_api::{
             CCursor,
@@ -12,7 +13,6 @@ use {
             CCursor_getArity,
             CCursor_open,
         },
-        Transaction,
     },
     ekg_util::log::LOG_TARGET_DATABASE,
     std::{ptr, sync::Arc},
@@ -20,11 +20,11 @@ use {
 
 #[derive(Debug)]
 pub struct OpenedCursor<'a> {
-    pub tx: Arc<Transaction>,
+    pub tx:     Arc<Transaction>,
     pub cursor: &'a Cursor,
     /// the arity (i.e., the number of columns) of the answers that the
     /// cursor computes.
-    pub arity: usize,
+    pub arity:  usize,
 }
 
 impl<'a> OpenedCursor<'a> {
@@ -84,12 +84,12 @@ impl<'a> OpenedCursor<'a> {
     }
 
     pub fn update_and_commit<T, U>(&mut self, f: T) -> Result<U, ekg_error::Error>
-        where T: FnOnce(&mut OpenedCursor) -> Result<U, ekg_error::Error> {
+    where T: FnOnce(&mut OpenedCursor) -> Result<U, ekg_error::Error> {
         Transaction::begin_read_write(&self.cursor.connection)?.update_and_commit(|_tx| f(self))
     }
 
     pub fn execute_and_rollback<T, U>(&mut self, f: T) -> Result<U, ekg_error::Error>
-        where T: FnOnce(&mut OpenedCursor) -> Result<U, ekg_error::Error> {
+    where T: FnOnce(&mut OpenedCursor) -> Result<U, ekg_error::Error> {
         Transaction::begin_read_only(&self.cursor.connection)?.execute_and_rollback(|_tx| f(self))
     }
 

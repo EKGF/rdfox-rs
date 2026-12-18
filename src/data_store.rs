@@ -1,12 +1,11 @@
 use {
     crate::{
-        connectable_data_store::ConnectableDataStore,
         Parameters,
+        connectable_data_store::ConnectableDataStore,
         server_connection::ServerConnection,
     },
     owo_colors::OwoColorize,
-    r2d2::Pool
-    ,
+    r2d2::Pool,
     std::{
         fmt::{Display, Formatter},
         sync::Arc,
@@ -18,7 +17,7 @@ use {
 /// See <https://docs.oxfordsemantic.tech/data-stores.html>
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub struct DataStore {
-    pub name: String,
+    pub name:       String,
     pub parameters: Parameters,
 }
 

@@ -18,10 +18,7 @@ impl<'a> std::fmt::Display for ClassReport<'a> {
 }
 
 impl<'a> ClassReport<'a> {
-    pub fn number_of_individuals(
-        &self,
-        tx: &Arc<Transaction>,
-    ) -> Result<usize, ekg_error::Error> {
+    pub fn number_of_individuals(&self, tx: &Arc<Transaction>) -> Result<usize, ekg_error::Error> {
         let default_graph = DEFAULT_GRAPH_RDFOX.deref().as_display_iri();
         let prefixes = Namespaces::builder()
             .declare(self.0.namespace.clone())

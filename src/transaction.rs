@@ -3,16 +3,15 @@
 
 use {
     crate::{
-        database_call,
         DataStoreConnection,
+        database_call,
         rdfox_api::{
             CDataStoreConnection_beginTransaction,
             CDataStoreConnection_commitTransaction,
             CDataStoreConnection_rollbackTransaction,
             CTransactionType,
         },
-    }
-    ,
+    },
     std::{
         fmt::{Display, Formatter},
         sync::{Arc, atomic::AtomicBool},
@@ -22,9 +21,9 @@ use {
 #[derive(Debug)]
 pub struct Transaction {
     pub connection: Arc<DataStoreConnection>,
-    committed: AtomicBool,
-    tx_type: CTransactionType,
-    number: usize,
+    committed:      AtomicBool,
+    tx_type:        CTransactionType,
+    number:         usize,
 }
 
 impl Drop for Transaction {
@@ -37,7 +36,7 @@ impl Drop for Transaction {
                 "Ended {self:}"
             );
         } else if let Err(err) = self._rollback() {
-            panic!("{self:} could not be rolled back: {err}", );
+            panic!("{self:} could not be rolled back: {err}",);
         }
     }
 }
@@ -86,11 +85,11 @@ impl Transaction {
     fn get_title_for(tx_type: CTransactionType, number: usize, connection_number: usize) -> String {
         match tx_type {
             CTransactionType::TRANSACTION_TYPE_READ_ONLY => {
-                format!("R/O Transaction #{number} on connection #{connection_number}", )
-            }
+                format!("R/O Transaction #{number} on connection #{connection_number}",)
+            },
             CTransactionType::TRANSACTION_TYPE_READ_WRITE => {
-                format!("R/W Transaction #{number} on connection #{connection_number}", )
-            }
+                format!("R/W Transaction #{number} on connection #{connection_number}",)
+            },
         }
     }
 
@@ -122,8 +121,8 @@ impl Transaction {
         connection: &Arc<DataStoreConnection>,
         f: F,
     ) -> Result<T, ekg_error::Error>
-        where
-            F: FnOnce(Arc<Transaction>) -> Result<T, ekg_error::Error>,
+    where
+        F: FnOnce(Arc<Transaction>) -> Result<T, ekg_error::Error>,
     {
         let tx = Self::begin_read_write(connection)?;
         let result = f(tx.clone());
@@ -200,8 +199,13 @@ impl Transaction {
         Ok(())
     }
 
-    pub fn update_and_commit<T, E: From<ekg_error::Error>, F>(self: &Arc<Self>, f: F) -> Result<T, E>
-        where F: FnOnce(Arc<Transaction>) -> Result<T, E> {
+    pub fn update_and_commit<T, E: From<ekg_error::Error>, F>(
+        self: &Arc<Self>,
+        f: F,
+    ) -> Result<T, E>
+    where
+        F: FnOnce(Arc<Transaction>) -> Result<T, E>,
+    {
         let result = f(self.clone());
         if result.is_ok() {
             self.commit()?;
@@ -212,7 +216,7 @@ impl Transaction {
     }
 
     pub fn execute_and_rollback<T, F>(self: &Arc<Self>, f: F) -> Result<T, ekg_error::Error>
-        where F: FnOnce(Arc<Transaction>) -> Result<T, ekg_error::Error> {
+    where F: FnOnce(Arc<Transaction>) -> Result<T, ekg_error::Error> {
         let result = f(self.clone());
         match &result {
             Err(err) => {
@@ -222,7 +226,7 @@ impl Transaction {
                     conn = self.connection.number,
                     "Error occurred during {self:}: {err}",
                 );
-            }
+            },
             Ok(..) => {
                 tracing::debug!(
                     target: ekg_util::log::LOG_TARGET_DATABASE,
@@ -230,7 +234,7 @@ impl Transaction {
                     conn = self.connection.number,
                     "{self:} was successful (but rolling it back anyway)",
                 );
-            }
+            },
         }
         self.rollback()?;
         result

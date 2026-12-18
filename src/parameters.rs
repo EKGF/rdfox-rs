@@ -4,7 +4,6 @@
 extern crate alloc;
 
 use {
-    alloc::ffi::CString,
     crate::{
         database_call,
         rdfox_api::{
@@ -14,8 +13,8 @@ use {
             CParameters_newEmptyParameters,
             CParameters_setString,
         },
-    }
-    ,
+    },
+    alloc::ffi::CString,
     std::{
         ffi::CStr,
         fmt::{Display, Formatter},
@@ -180,8 +179,8 @@ impl Parameters {
     }
 
     pub fn license_content(self, content: &str) -> Result<Self, ekg_error::Error> {
-        // Content that comes in via an environment variable can have literal `\\n`
-        // strings in them that should be replaced by actual line-feeds
+        // Content that comes in via an environment variable can have literal
+        // `\\n` strings in them that should be replaced by actual line-feeds
         let content = content.replace("\r\n", "\n").replace("\\n", "\n");
         // Add a line feed at the end of the content just to make sure, if it's
         // missing the last field in the license key will not be recognized
@@ -193,9 +192,9 @@ impl Parameters {
         match super::license::find_license(database_dir)? {
             (Some(license_file_name), None) => {
                 return self.license_file(license_file_name.as_path());
-            }
+            },
             (None, Some(license_content)) => return self.license_content(license_content.as_str()),
-            _ => {}
+            _ => {},
         };
         Ok(self)
     }
