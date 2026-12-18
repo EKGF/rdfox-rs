@@ -1,0 +1,65 @@
+name: Set up Rust and LLVM
+description: >-
+  Install the toolchain pinned in rust-toolchain.toml and the libclang that
+  bindgen needs in build.rs.
+runs:
+  using: composite
+  steps:
+    - name: Install Rust toolchain from rust-toolchain.toml
+      shell: bash
+      run: |
+        if ! rustup toolchain install; then
+          printf 'rustup toolchain install failed\n' >&2
+          exit 1
+        fi
+        rustup show active-toolchain
+
+    - name: Linux - Install LLVM and Clang
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        if ! sudo apt-get update -qq; then
+          printf 'apt-get update failed\n' >&2
+          exit 1
+        fi
+        if ! sudo apt-get install -y -qq llvm-dev libclang-dev clang; then
+          printf 'Could not install LLVM\n' >&2
+          exit 1
+        fi
+        libdir="$(llvm-config --libdir)" || { printf 'llvm-config failed\n' >&2; exit 1; }
+        bindir="$(llvm-config --bindir)" || { printf 'llvm-config failed\n' >&2; exit 1; }
+        {
+          echo "LIBCLANG_PATH=${libdir}"
+          echo "LLVM_CONFIG_PATH=${bindir}"
+        } >> "$GITHUB_ENV"
+
+    - name: macOS - Install LLVM and Clang
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        if ! brew list llvm > /dev/null 2>&1; then
+          if ! brew install llvm; then
+            printf 'Could not install LLVM\n' >&2
+            exit 1
+          fi
+        fi
+        prefix="$(brew --prefix llvm)" || { printf 'brew --prefix llvm failed\n' >&2; exit 1; }
+        {
+          echo "LIBCLANG_PATH=${prefix}/lib"
+          echo "LLVM_CONFIG_PATH=${prefix}/bin"
+          echo "SDKROOT=$(xcrun --sdk macosx --show-sdk-path)"
+        } >> "$GITHUB_ENV"
+
+    - name: Windows - Use preinstalled LLVM
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        llvm='C:\Program Files\LLVM'
+        if [[ ! -f "${llvm}\\bin\\libclang.dll" ]]; then
+          printf 'libclang.dll not found in %s\n' "${llvm}" >&2
+          exit 1
+        fi
+        {
+          echo "LIBCLANG_PATH=${llvm}\\bin"
+          echo "LLVM_PATH=${llvm}"
+        } >> "$GITHUB_ENV"
