@@ -4,7 +4,8 @@
 use {
     core::fmt::{Display, Formatter},
     crate::{Cursor, DataStoreConnection, Namespaces, Parameters},
-    ekg_namespace::consts::{DEFAULT_GRAPH_RDFOX, LOG_TARGET_SPARQL},
+    ekg_metadata::consts::DEFAULT_GRAPH_RDFOX,
+    ekg_util::log::LOG_TARGET_SPARQL,
     indoc::formatdoc,
     std::{borrow::Cow, ffi::CString, ops::Deref, sync::Arc},
 };
@@ -30,7 +31,7 @@ impl Statement {
     pub fn new(prefixes: &Arc<Namespaces>, statement: Cow<str>) -> Result<Self, ekg_error::Error> {
         let s = Self {
             prefixes: prefixes.clone(),
-            text: format!("{}\n{}", &prefixes.to_string(), statement.trim()),
+            text: format!("{}\n{}", prefixes, statement.trim()),
         };
         tracing::trace!(target: LOG_TARGET_SPARQL, "{:}", s);
         Ok(s)

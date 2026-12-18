@@ -12,12 +12,9 @@ use {
             CPrefixes_newDefaultPrefixes,
         },
     },
-    ekg_namespace::{
-        Class,
-        consts::{LOG_TARGET_DATABASE, PREFIX_OWL, PREFIX_RDF, PREFIX_RDFS, PREFIX_XSD},
-        Namespace,
-        Predicate,
-    },
+    ekg_identifier::consts::{NS_OWL, NS_RDF, NS_RDFS, NS_XSD},
+    ekg_metadata::{Class, Namespace, Predicate},
+    ekg_util::log::LOG_TARGET_DATABASE,
     iref::iri::Iri,
     std::{
         collections::HashMap,
@@ -83,10 +80,10 @@ impl Namespaces {
     /// Return the default namespaces: `RDF`, `RDFS`, `OWL` and `XSD`
     pub fn default_namespaces() -> Result<Arc<Self>, ekg_error::Error> {
         Self::empty()?
-            .add_namespace(PREFIX_RDF.deref())?
-            .add_namespace(PREFIX_RDFS.deref())?
-            .add_namespace(PREFIX_OWL.deref())?
-            .add_namespace(PREFIX_XSD.deref())
+            .add_namespace(NS_RDF.deref())?
+            .add_namespace(NS_RDFS.deref())?
+            .add_namespace(NS_OWL.deref())?
+            .add_namespace(NS_XSD.deref())
     }
 
     pub fn declare_namespace(
@@ -195,7 +192,7 @@ pub struct NamespacesBuilder {
     namespaces: Vec<Namespace>,
 }
 
-impl<'a> NamespacesBuilder {
+impl NamespacesBuilder {
     pub fn default_builder() -> Self { NamespacesBuilder { namespaces: Vec::new() } }
 
     pub fn declare_with_name_and_iri(mut self, name: &str, iri: &Iri) -> Result<Self, ekg_error::Error> {

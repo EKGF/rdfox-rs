@@ -1,5 +1,3 @@
-use ekg_namespace::PREFIX_CONCEPT;
-
 // Copyright (c) 2018-2023, agnos.ai UK Ltd, all rights reserved.
 //---------------------------------------------------------------
 // We're using `#[test_log::test]` tests in this file which allows
@@ -10,8 +8,9 @@ use ekg_namespace::PREFIX_CONCEPT;
 //
 // TODO: Add test for "import axioms" (add test ontology)
 use {
-    ekg_namespace::{
-        consts::{APPLICATION_N_QUADS, PREFIX_SKOS},
+    ekg_identifier::consts::{NS_CONCEPT, NS_SKOS},
+    ekg_metadata::{
+        consts::APPLICATION_N_QUADS,
         Graph,
         Literal,
         Namespace,
@@ -38,24 +37,13 @@ use {
 
 fn test_define_data_store() -> Result<Arc<DataStore>, ekg_error::Error> {
     tracing::info!("test_define_data_store");
-    #[cfg(feature = "rdfox-7-0")]
-        let data_store_params = Parameters::empty()?
-        .persist_datastore(PersistenceMode::Off)?;
-    #[cfg(not(feature = "rdfox-7-0"))]
-        let data_store_params = Parameters::empty()?
-        .persist_datastore(PersistenceMode::Off)?
-        .persist_roles(PersistenceMode::Off)?;
+    let data_store_params = Parameters::empty()?.persist_datastore(PersistenceMode::Off)?;
     DataStore::declare_with_parameters("example", data_store_params)
 }
 
 fn test_create_server() -> Result<Arc<Server>, ekg_error::Error> {
     tracing::info!("test_create_server");
-    #[cfg(feature = "rdfox-7-0")]
-        let server_params = Parameters::empty()?.persist_datastore(PersistenceMode::Off)?;
-    #[cfg(not(feature = "rdfox-7-0"))]
-        let server_params = Parameters::empty()?
-        .persist_datastore(PersistenceMode::Off)?
-        .persist_roles(PersistenceMode::Off)?;
+    let server_params = Parameters::empty()?.persist_datastore(PersistenceMode::Off)?;
 
     // TODO: The line below causes a SIGSEGV error when using the static link
     // library .api_log_directory(Path::new("./tests"))?;
@@ -214,8 +202,8 @@ pub fn get_concept(
     graph_connection: &Arc<GraphConnection>,
 ) -> Result<Statement, ekg_error::Error> {
     let prefixes = Namespaces::default_namespaces()?
-        .add_namespace(&PREFIX_CONCEPT)?
-        .add_namespace(&PREFIX_SKOS)?;
+        .add_namespace(&NS_CONCEPT)?
+        .add_namespace(&NS_SKOS)?;
 
     let graph = graph_connection.graph.as_display_iri();
     let sparql = formatdoc! {

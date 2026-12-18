@@ -3,7 +3,7 @@
 
 use {
     crate::{FactDomain, GraphConnection, Namespaces, Parameters, Statement, Transaction},
-    ekg_namespace::{Class, consts::DEFAULT_GRAPH_RDFOX},
+    ekg_metadata::{Class, consts::DEFAULT_GRAPH_RDFOX},
     indoc::formatdoc,
     std::{ops::Deref, sync::Arc},
 };

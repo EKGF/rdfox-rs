@@ -10,7 +10,7 @@ use {
         Statement,
         Transaction,
     },
-    ekg_namespace::consts::LOG_TARGET_DATABASE,
+    ekg_util::log::LOG_TARGET_DATABASE,
     std::{ffi::CString, fmt::Debug, ptr, sync::Arc}
     ,
     super::{CursorRow, OpenedCursor},

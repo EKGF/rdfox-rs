@@ -25,17 +25,13 @@ use {
         Streamer,
         Transaction,
     },
-    ekg_namespace::{
-        consts::{
-            DEFAULT_BASE_IRI,
-            DEFAULT_GRAPH_RDFOX,
-            LOG_TARGET_DATABASE,
-            LOG_TARGET_FILES,
-            TEXT_TURTLE,
-        },
+    ekg_metadata::{
+        consts::{DEFAULT_GRAPH_RDFOX, TEXT_TURTLE},
         Graph,
         Namespace,
     },
+    ekg_identifier::consts::DEFAULT_BASE_IRI,
+    ekg_util::log::{LOG_TARGET_DATABASE, LOG_TARGET_FILES},
     fancy_regex::Regex,
     ignore::{types::TypesBuilder, WalkBuilder},
     indoc::formatdoc,
@@ -250,7 +246,7 @@ impl DataStoreConnection {
         tracing::debug!(
             target: LOG_TARGET_FILES,
             "Read all RDF files from directory {}",
-            format!("{:?}", &root).green()
+            format!("{root:?}").green()
         );
         tracing::debug!(
             target: LOG_TARGET_FILES,

@@ -14,7 +14,7 @@ use {
         },
         Statement,
     },
-    ekg_namespace::{Namespace, ptr_to_cstr},
+    ekg_metadata::{Namespace, ptr_to_cstr},
     mime::Mime,
     std::{
         ffi::{c_void, CString},

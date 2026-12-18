@@ -3,7 +3,8 @@
 
 use {
     crate::{DataStoreConnection, FactDomain, Namespaces, Parameters, Statement, Transaction},
-    ekg_namespace::{consts::LOG_TARGET_DATABASE, Graph},
+    ekg_metadata::Graph,
+    ekg_util::log::LOG_TARGET_DATABASE,
     indoc::formatdoc,
     std::{
         fmt::{Display, Formatter},

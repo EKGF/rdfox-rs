@@ -16,7 +16,7 @@ use {
         RoleCreds,
         server_connection::ServerConnection,
     },
-    ekg_namespace::consts::LOG_TARGET_DATABASE,
+    ekg_util::log::LOG_TARGET_DATABASE,
     std::{
         ffi::CString,
         ptr,
@@ -56,7 +56,6 @@ impl Server {
         params: Option<Parameters>,
     ) -> Result<Arc<Self>, ekg_error::Error> {
         if let Some(params) = params {
-            #[cfg(feature = "rdfox-7-0")]
             {
                 let mut number_of_data_stores_in_server: usize = 0;
                 database_call!(
@@ -64,14 +63,8 @@ impl Server {
                     CServer_startLocalServer(params.inner.cast_const(), &mut number_of_data_stores_in_server)
                 )?;
             }
-            #[cfg(not(feature = "rdfox-7-0"))]
-            database_call!(
-                "Starting a local RDFFox server",
-                CServer_startLocalServer(params.inner.cast_const())
-            )?;
         } else {
             let params = Parameters::empty()?;
-            #[cfg(feature = "rdfox-7-0")]
             {
                 let mut number_of_data_stores_in_server = 0usize;
                 database_call!(
@@ -79,11 +72,6 @@ impl Server {
                     CServer_startLocalServer(params.inner.cast_const(), &mut number_of_data_stores_in_server)
                 )?;
             }
-            #[cfg(not(feature = "rdfox-7-0"))]
-            database_call!(
-                "Starting a local RDFFox server with default parameters",
-                CServer_startLocalServer(params.inner.cast_const())
-            )?;
         };
         let server = Server {
             default_role_creds: role_creds,
