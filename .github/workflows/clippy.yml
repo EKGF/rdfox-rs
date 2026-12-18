@@ -1,51 +1,36 @@
 name: clippy
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
-  RUSTUP_TOOLCHAIN: nightly
-  RUSTUP_HOME: /home/runner/.cargo
   CARGO_TERM_COLOR: always
-  LLVM_VERSION: 14.0.0
 
 jobs:
-  clippy_check:
-    runs-on: ubuntu-latest
+  clippy:
+    name: clippy
+    runs-on: ubuntu-24.04
     steps:
-      - name: Cancel Previous Runs
-        uses: styfle/cancel-workflow-action@0.13.1
-        with:
-          all_but_latest: true
-          access_token: ${{ github.token }}
-
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
-          profile: minimal
-          components: clippy
-          override: true
-          default: true
+      - name: Set up Rust and LLVM
+        uses: ./.github/actions/setup
 
-      - name: Cache LLVM and Clang
-        id: cache-llvm
-        uses: actions/cache@v6
-        with:
-          path: |
-            C:/Program Files/LLVM
-            ./llvm
-          key: llvm-14
-      - name: Install LLVM and Clang
-        uses: KyleMayes/install-llvm-action@v2
-        with:
-          version: "14"
-          cached: ${{ steps.cache-llvm.outputs.cache-hit }}
+      - name: Clippy (library)
+        run: cargo clippy --lib
 
-      - name: Check formatting
-        uses: actions-rs/cargo@v1
-        with:
-          command: clippy
-          args: --all-features
+      - name: Clippy (tests)
+        run: cargo clippy --tests

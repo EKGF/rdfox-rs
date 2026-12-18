@@ -2,7 +2,7 @@
 //---------------------------------------------------------------
 
 use {
-    ekg_namespace::consts::LOG_TARGET_DATABASE,
+    ekg_util::log::LOG_TARGET_DATABASE,
     std::path::{Path, PathBuf},
 };
 

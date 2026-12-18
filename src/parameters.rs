@@ -4,7 +4,6 @@
 extern crate alloc;
 
 use {
-    alloc::ffi::CString,
     crate::{
         database_call,
         rdfox_api::{
@@ -14,8 +13,8 @@ use {
             CParameters_newEmptyParameters,
             CParameters_setString,
         },
-    }
-    ,
+    },
+    alloc::ffi::CString,
     std::{
         ffi::CStr,
         fmt::{Display, Formatter},
@@ -153,24 +152,11 @@ impl Parameters {
     }
 
     pub fn persist_datastore(self, mode: PersistenceMode) -> Result<Self, ekg_error::Error> {
-        #[cfg(feature = "rdfox-7-0")]
         match mode {
             PersistenceMode::File => self.set_string("persistence", "file")?,
             PersistenceMode::FileSequence => self.set_string("persistence", "file-sequence")?,
             PersistenceMode::Off => self.set_string("persistence", "off")?,
         };
-        #[cfg(not(feature = "rdfox-7-0"))]
-        match mode {
-            PersistenceMode::File => self.set_string("persist-ds", "file")?,
-            PersistenceMode::FileSequence => self.set_string("persist-ds", "file-sequence")?,
-            PersistenceMode::Off => self.set_string("persist-ds", "off")?,
-        };
-        Ok(self)
-    }
-
-    #[cfg(not(feature = "rdfox-7-0"))]
-    pub fn persist_roles(self, mode: PersistenceMode) -> Result<Self, ekg_error::Error> {
-        self.set_string("persist-roles", &mode.to_string())?;
         Ok(self)
     }
 
@@ -193,8 +179,8 @@ impl Parameters {
     }
 
     pub fn license_content(self, content: &str) -> Result<Self, ekg_error::Error> {
-        // Content that comes in via an environment variable can have literal `\\n`
-        // strings in them that should be replaced by actual line-feeds
+        // Content that comes in via an environment variable can have literal
+        // `\\n` strings in them that should be replaced by actual line-feeds
         let content = content.replace("\r\n", "\n").replace("\\n", "\n");
         // Add a line feed at the end of the content just to make sure, if it's
         // missing the last field in the license key will not be recognized
@@ -206,9 +192,9 @@ impl Parameters {
         match super::license::find_license(database_dir)? {
             (Some(license_file_name), None) => {
                 return self.license_file(license_file_name.as_path());
-            }
+            },
             (None, Some(license_content)) => return self.license_content(license_content.as_str()),
-            _ => {}
+            _ => {},
         };
         Ok(self)
     }

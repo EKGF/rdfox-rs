@@ -2,22 +2,19 @@
 //---------------------------------------------------------------
 
 use {
-    crate::{database_call, OpenedCursor, rdfox_api::CCursor_appendResourceLexicalForm},
-    ekg_namespace::{
-        consts::LOG_TARGET_DATABASE,
-        DataType,
-        Literal,
-    },
+    crate::{OpenedCursor, database_call, rdfox_api::CCursor_appendResourceLexicalForm},
+    ekg_metadata::{DataType, Literal},
+    ekg_util::log::LOG_TARGET_DATABASE,
     tracing::event_enabled,
 };
 
 /// A `CursorRow` is a row of a [`Cursor`](crate::Cursor), i.e., a set of
 /// bindings for the variables in the cursor's answer.
 pub struct CursorRow<'a> {
-    pub opened: &'a OpenedCursor<'a>,
+    pub opened:       &'a OpenedCursor<'a>,
     pub multiplicity: &'a usize,
-    pub count: &'a usize,
-    pub rowid: &'a usize,
+    pub count:        &'a usize,
+    pub rowid:        &'a usize,
 }
 
 impl<'a> std::fmt::Debug for CursorRow<'a> {
@@ -31,7 +28,7 @@ impl<'a> std::fmt::Debug for CursorRow<'a> {
                     } else {
                         write!(f, "{term_index}=UNDEF,")?
                     }
-                }
+                },
                 Err(err) => write!(f, "{term_index}=ERROR: {err:?},")?,
             }
         }
@@ -41,7 +38,10 @@ impl<'a> std::fmt::Debug for CursorRow<'a> {
 
 impl<'a> CursorRow<'a> {
     /// Returns the resource bound to the given index in the current answer row.
-    fn lexical_value_with_id(&self, term_index: usize) -> Result<Option<Literal>, ekg_error::Error> {
+    fn lexical_value_with_id(
+        &self,
+        term_index: usize,
+    ) -> Result<Option<Literal>, ekg_error::Error> {
         let mut buffer = [0u8; 102400]; // TODO: Make this dependent on returned info about buffer size too small
         let mut lexical_form_size = 0_usize;
         let mut datatype_id: u8 = DataType::UnboundValue as u8;
@@ -51,8 +51,9 @@ impl<'a> CursorRow<'a> {
         //     "CCursor_appendResourceLexicalForm({term_index}):"
         // );
 
-        // CCursor_appendResourceLexicalForm(cursor, termIndex, lexicalFormBuffer,
-        // sizeof(lexicalFormBuffer), &lexicalFormSize, &datatypeID, &resourceResolved);
+        // CCursor_appendResourceLexicalForm(cursor, termIndex,
+        // lexicalFormBuffer, sizeof(lexicalFormBuffer), &lexicalFormSize,
+        // &datatypeID, &resourceResolved);
 
         database_call!(
             "getting a resource value in lexical form",

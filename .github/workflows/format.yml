@@ -1,38 +1,38 @@
 name: format
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
-  RUSTUP_TOOLCHAIN: nightly
-  RUSTUP_HOME: /home/runner/.cargo
   CARGO_TERM_COLOR: always
-  LLVM_VERSION: 14.0.0
 
 jobs:
   format:
     name: format
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Cancel Previous Runs
-        uses: styfle/cancel-workflow-action@0.13.1
-        with:
-          all_but_latest: true
-          access_token: ${{ github.token }}
-
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
-          profile: minimal
-          components: rustfmt
-          override: true
-          default: true
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: |
+          if ! rustup toolchain install; then
+            printf 'rustup toolchain install failed\n' >&2
+            exit 1
+          fi
+          rustup show active-toolchain
 
       - name: Check formatting
-        uses: actions-rs/cargo@v1
-        with:
-          command: fmt
-          args: -- --check
+        run: cargo fmt --check

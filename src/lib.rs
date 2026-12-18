@@ -1,7 +1,6 @@
 // Copyright (c) 2018-2023, agnos.ai UK Ltd, all rights reserved.
 //---------------------------------------------------------------
 #![feature(rustc_private)]
-#![feature(ptr_metadata)]
 #![doc = include_str!("../README.md")]
 
 extern crate core;
@@ -13,7 +12,7 @@ pub use {
     data_store::DataStore,
     data_store_connection::DataStoreConnection,
     graph_connection::GraphConnection,
-    license::{find_license, RDFOX_DEFAULT_LICENSE_FILE_NAME, RDFOX_HOME},
+    license::{RDFOX_DEFAULT_LICENSE_FILE_NAME, RDFOX_HOME, find_license},
     mime::Mime,
     namespaces::{Namespaces, NamespacesBuilder},
     parameters::{DataStoreType, FactDomain, Parameters, PersistenceMode},
@@ -42,9 +41,5 @@ mod statement;
 mod streamer;
 mod transaction;
 
-#[allow(dead_code)]
-#[allow(non_camel_case_types)]
-#[allow(non_snake_case)]
-mod rdfox_api {
-    include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
-}
+/// The raw RDFox C API bindings, provided by the `rdfox-sys` crate.
+use rdfox_sys as rdfox_api;
